@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#030504;--surface:#070e0a;--surface2:#0a1410;
+    --border:#1a2e20;--border2:#0d1f14;
+    --green:#00ff66;--green2:#10b981;--green3:#059669;
+    --cyan:#06b6d4;--amber:#f59e0b;--violet:#8b5cf6;--red:#ef4444;
+    --text:#e4e4e7;--text2:#a1a1aa;--text3:#71717a;
+    --js:#f59e0b;--php:#8b5cf6;--sql:#10b981;--react:#06b6d4;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+  .app{max-width:1280px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+  
+  /* Navbar */
+  .navbar{
+    position:sticky;top:0;z-index:100;
+    background:rgba(3,5,4,0.85);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(0,255,102,0.15);
+    border-radius:16px;
+    padding:12px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    box-shadow:0 4px 32px rgba(0,255,102,0.08),0 0 0 1px rgba(0,255,102,0.05);
+    transition:all 0.3s ease;
+    animation:navIn 0.4s ease;
+  }
+  .navbar.scrolled{padding:8px 20px;box-shadow:0 8px 40px rgba(0,255,102,0.12)}
+  @keyframes navIn{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .nav-logo{display:flex;align-items:center;gap:10px}
+  .nav-icon{width:38px;height:38px;border-radius:10px;background:rgba(0,255,102,0.1);border:1px solid rgba(0,255,102,0.3);display:flex;align-items:center;justify-content:center;font-size:20px;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,255,102,0.3)}50%{box-shadow:0 0 12px 4px rgba(0,255,102,0.2)}}
+  .nav-title{font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px}
+  .nav-badge{font-size:9px;background:rgba(0,255,102,0.2);color:#00ff66;padding:2px 8px;border-radius:20px;border:1px solid rgba(0,255,102,0.3);font-family:monospace;font-weight:700}
+  .nav-tabs{display:flex;gap:4px;background:rgba(0,0,0,0.3);border-radius:10px;padding:4px}
+  .nav-tab{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:700;border:none;cursor:pointer;transition:all 0.2s;color:var(--text2);background:transparent}
+  .nav-tab.active{background:rgba(0,255,102,0.15);color:#00ff66;border:1px solid rgba(0,255,102,0.25)}
+  .nav-tab:hover:not(.active){color:var(--text);background:rgba(255,255,255,0.05)}
+  .nav-xp{display:flex;align-items:center;gap:10px}
+  .xp-level{width:36px;height:36px;border-radius:50%;background:var(--green2);color:#000;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(16,185,129,0.4)}
+  .xp-bar-wrap{display:flex;flex-direction:column;gap:3px;min-width:120px}
+  .xp-label{font-size:10px;font-family:monospace;color:#00ff66;font-weight:700}
+  .xp-bar{height:6px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;border:1px solid rgba(0,255,102,0.1)}
+  .xp-fill{height:100%;background:linear-gradient(90deg,#00ff66,#06b6d4);border-radius:3px;transition:width 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+
+  /* Grid layout */
+  .main-grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+  
+  /* Panels */
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
+  .panel-title{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--border2)}
+  .panel-title-icon{font-size:14px}
+
+  /* Ghost selector */
+  .ghost-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:transparent;cursor:pointer;transition:all 0.25s;text-align:right;width:100%}
+  .ghost-btn:hover{border-color:rgba(0,255,102,0.3);background:rgba(0,255,102,0.03)}
+  .ghost-btn.active{border-color:var(--ghost-color,#00ff66);background:rgba(0,255,102,0.05);box-shadow:0 0 12px rgba(0,255,102,0.08)}
+  .ghost-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid transparent;flex-shrink:0;transition:all 0.3s}
+  .ghost-btn.active .ghost-avatar{border-color:var(--ghost-color,#00ff66);animation:avatarPulse 2s infinite}
+  @keyframes avatarPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,255,102,0.3)}50%{box-shadow:0 0 8px 3px rgba(0,255,102,0.15)}}
+  .ghost-info{flex:1}
+  .ghost-name{font-size:12px;font-weight:800;color:#fff}
+  .ghost-role{font-size:10px;color:var(--text3);margin-top:2px}
+  .ghost-tag{font-size:9px;padding:2px 6px;border-radius:4px;font-family:monospace;font-weight:700;margin-top:4px;display:inline-block}
+
+  /* Timer */
+  .timer-display{text-align:center;padding:16px 0}
+  .timer-time{font-size:42px;font-family:monospace;font-weight:900;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 20px rgba(6,182,212,0.4)}
+  .timer-sub{font-size:10px;color:var(--text3);font-family:monospace;font-weight:700;margin-top:4px}
+  .timer-btns{display:flex;gap:8px}
+  .btn{padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:700;color:var(--text2);transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:6px}
+  .btn:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+  .btn-primary{background:rgba(0,255,102,0.15);border-color:rgba(0,255,102,0.3);color:#00ff66;flex:1}
+  .btn-primary:hover{background:rgba(0,255,102,0.25)}
+  .btn:disabled{opacity:0.5;cursor:not-allowed}
+  .btn.running{background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--amber)}
+
+  /* Badges */
+  .badges-grid{display:grid;grid-cols:4;grid-template-columns:repeat(4,1fr);gap:8px}
+  .badge-item{border-radius:10px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid;padding:6px;text-align:center;transition:all 0.3s;cursor:default}
+  .badge-item.unlocked{border-color:rgba(0,255,102,0.4);background:rgba(0,255,102,0.07);box-shadow:0 0 8px rgba(0,255,102,0.1)}
+  .badge-item.locked{border-color:var(--border2);background:rgba(0,0,0,0.3);opacity:0.5}
+  .badge-icon{font-size:18px}
+  .badge-name{font-size:8px;color:var(--text3);font-weight:700;margin-top:4px;line-height:1.2}
+
+  /* Right panel tabs */
+  .tab-content{display:flex;flex-direction:column;gap:16px}
+
+  /* Chat */
+  .chat-header{display:flex;align-items:center;gap:12px;padding:14px;background:rgba(0,0,0,0.3);border-radius:12px;border:1px solid var(--border2)}
+  .chat-ghost-avatar{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;border:2px solid;position:relative}
+  .thinking-dots{display:flex;gap:4px;align-items:center}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--green2);animation:dotBounce 1.4s infinite}
+  .dot:nth-child(2){animation-delay:0.2s}
+  .dot:nth-child(3){animation-delay:0.4s}
+  @keyframes dotBounce{0%,80%,100%{transform:scale(0.8);opacity:0.5}40%{transform:scale(1.2);opacity:1}}
+  .chat-ghost-info{flex:1}
+  .chat-ghost-name{font-size:16px;font-weight:800;color:#fff}
+  .chat-ghost-role{font-size:11px;color:var(--text2);margin-top:2px}
+  .chat-ghost-greeting{font-size:12px;color:var(--text);margin-top:8px;line-height:1.6;padding-right:10px;border-right:2px solid rgba(0,255,102,0.3)}
+  
+  .chat-messages{height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px;background:rgba(0,0,0,0.25);border-radius:12px;border:1px solid var(--border2)}
+  .chat-messages::-webkit-scrollbar{width:4px}
+  .chat-messages::-webkit-scrollbar-track{background:transparent}
+  .chat-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+  .msg{max-width:85%;display:flex;flex-direction:column;gap:4px}
+  .msg-bot{align-self:flex-start}
+  .msg-user{align-self:flex-end}
+  .msg-bubble{padding:10px 14px;border-radius:12px;font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .msg-bot .msg-bubble{background:rgba(0,255,102,0.05);border:1px solid rgba(0,255,102,0.12);color:var(--text);border-top-right-radius:2px}
+  .msg-user .msg-bubble{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:#00ff66;border-top-left-radius:2px;text-align:right}
+  .msg-time{font-size:9px;color:var(--text3);font-family:monospace;font-weight:700}
+  .msg-bot .msg-time{text-align:left}
+  .msg-user .msg-time{text-align:right}
+  .thinking-msg{align-self:flex-start;padding:10px 14px;background:rgba(0,255,102,0.05);border:1px solid rgba(0,255,102,0.12);border-radius:12px;border-top-right-radius:2px}
+  
+  .chat-input-wrap{display:flex;flex-direction:column;gap:8px}
+  .attached-file{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;background:rgba(0,255,102,0.05);border:1px solid rgba(0,255,102,0.2);font-size:11px;font-family:monospace;color:#00ff66}
+  .remove-file{color:var(--red);cursor:pointer;font-size:11px;background:none;border:none;cursor:pointer}
+  .chat-input-row{display:flex;gap:8px;align-items:center}
+  .chat-input{flex:1;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,0.4);color:#00ff66;font-size:12.5px;outline:none;font-family:inherit;transition:border-color 0.2s;direction:rtl}
+  .chat-input:focus{border-color:rgba(0,255,102,0.4)}
+  .chat-input::placeholder{color:var(--text3);font-size:11px}
+  .upload-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:18px;transition:all 0.2s;flex-shrink:0}
+  .upload-btn:hover{border-color:rgba(0,255,102,0.3);color:#00ff66}
+  .send-btn{padding:10px 20px;border-radius:10px;background:#00ff66;border:none;color:#000;font-weight:800;font-size:13px;cursor:pointer;transition:all 0.2s;flex-shrink:0}
+  .send-btn:hover{background:#00e65c;transform:scale(1.02)}
+  .send-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+  .quick-prompts{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--border2)}
+  .quick-prompt{font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:rgba(0,0,0,0.3);color:var(--text2);cursor:pointer;transition:all 0.2s}
+  .quick-prompt:hover{border-color:rgba(0,255,102,0.2);color:#00ff66}
+
+  /* Code blocks in chat */
+  .code-block{margin:8px 0;border-radius:8px;overflow:hidden;border:1px solid rgba(0,255,102,0.12);direction:ltr}
+  .code-block-header{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:rgba(0,0,0,0.4);font-size:10px;font-family:monospace;color:#00ff66}
+  .copy-code-btn{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid rgba(0,255,102,0.2);background:rgba(0,255,102,0.07);color:#00ff66;cursor:pointer}
+  .code-block pre{margin:0;padding:12px;font-size:11.5px;color:#bbf7d0;overflow-x:auto;background:#040806;font-family:monospace;line-height:1.6}
+
+  /* YouTube */
+  .yt-input-row{display:flex;gap:8px}
+  .yt-input{flex:1;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,0.4);color:#00ff66;font-size:12px;outline:none;font-family:monospace;transition:border-color 0.2s;direction:ltr}
+  .yt-input:focus{border-color:rgba(239,68,68,0.5)}
+  .yt-btn{padding:10px 20px;border-radius:10px;background:#ef4444;border:none;color:#fff;font-weight:800;font-size:12px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .yt-btn:hover{background:#dc2626}
+  .yt-btn:disabled{opacity:0.5;cursor:not-allowed}
+  .yt-result{display:flex;flex-direction:column;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border2)}
+  .yt-embed{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#000}
+  .yt-embed iframe{width:100%;aspect-ratio:16/9;display:block;border:none}
+  .yt-thumbnail{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--border)}
+  .yt-meta{display:flex;flex-direction:column;gap:8px}
+  .yt-title{font-size:14px;font-weight:800;color:#fff}
+  .yt-author{font-size:11px;color:var(--text2)}
+  .yt-summary{font-size:12px;color:var(--text);line-height:1.7;padding:10px 14px;background:rgba(0,0,0,0.3);border-radius:8px;border:1px solid var(--border2)}
+  .moments-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .moment-card{padding:10px;border-radius:8px;background:rgba(0,0,0,0.3);border:1px solid var(--border2);cursor:pointer;transition:all 0.2s}
+  .moment-card:hover{border-color:rgba(6,182,212,0.3)}
+  .moment-time{font-size:11px;color:var(--cyan);font-family:monospace;font-weight:700}
+  .moment-title{font-size:11px;font-weight:700;color:#fff;margin-top:3px}
+  .moment-desc{font-size:10px;color:var(--text2);margin-top:3px;line-height:1.5}
+  .quiz-card{background:rgba(0,255,102,0.03);border:1px solid rgba(0,255,102,0.1);border-radius:12px;padding:14px}
+  .quiz-q{font-size:13px;font-weight:700;color:#fff;line-height:1.6;margin-bottom:12px}
+  .quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .quiz-opt{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:11.5px;text-align:right;cursor:pointer;transition:all 0.25s;font-family:inherit;line-height:1.4}
+  .quiz-opt:hover:not(:disabled){border-color:rgba(0,255,102,0.3)}
+  .quiz-opt.correct{border-color:var(--green2);background:rgba(16,185,129,0.1);color:#6ee7b7}
+  .quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,0.1);color:#fca5a5}
+  .quiz-opt.dimmed{opacity:0.4}
+  .quiz-explanation{margin-top:12px;padding:10px 14px;background:rgba(0,0,0,0.3);border-radius:8px;border:1px solid var(--border2);font-size:12px;color:var(--text2);line-height:1.6}
+
+  /* Code Reviewer */
+  .lang-select{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:#00ff66;font-size:12px;font-family:monospace;outline:none}
+  .code-editor{width:100%;min-height:200px;padding:14px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,0.5);color:#bbf7d0;font-family:monospace;font-size:12.5px;line-height:1.7;resize:vertical;outline:none;direction:ltr;transition:border-color 0.2s}
+  .code-editor:focus{border-color:rgba(0,255,102,0.3)}
+  .review-result{display:flex;flex-direction:column;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border2)}
+  .score-circle{width:90px;height:90px;border-radius:50%;border:3px solid rgba(0,255,102,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,255,102,0.05)}
+  .score-num{font-size:28px;font-family:monospace;font-weight:900;color:#00ff66;text-shadow:0 0 10px rgba(0,255,102,0.4)}
+  .score-label{font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase}
+  .code-diff{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .code-diff-bad{border-radius:10px;border:1px solid rgba(239,68,68,0.2);background:rgba(239,68,68,0.03);padding:12px}
+  .code-diff-good{border-radius:10px;border:1px solid rgba(0,255,102,0.2);background:rgba(0,255,102,0.03);padding:12px}
+  .diff-label{font-size:10px;padding:2px 8px;border-radius:4px;font-family:monospace;font-weight:700;display:inline-block;margin-bottom:8px}
+  .diff-label.bad{background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3)}
+  .diff-label.good{background:rgba(0,255,102,0.15);color:#00ff66;border:1px solid rgba(0,255,102,0.3)}
+  .diff-code{font-family:monospace;font-size:11px;background:rgba(0,0,0,0.4);padding:10px;border-radius:6px;overflow-x:auto;direction:ltr;line-height:1.6}
+  .diff-code.bad{color:#fca5a5}
+  .diff-code.good{color:#bbf7d0}
+  .improvement-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--border2);font-size:12px;color:var(--text)}
+  .improvement-item:last-child{border-bottom:none}
+  .imp-check{width:16px;height:16px;border-radius:50%;background:rgba(0,255,102,0.15);border:1px solid rgba(0,255,102,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;margin-top:1px}
+
+  /* Notes Vault */
+  .search-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,0.3)}
+  .search-input{flex:1;background:transparent;border:none;color:#00ff66;font-size:12px;outline:none;font-family:inherit;direction:rtl}
+  .search-input::placeholder{color:var(--text3)}
+  .note-card{padding:14px;border-radius:12px;background:rgba(0,0,0,0.25);border:1px solid var(--border2);display:flex;flex-direction:column;gap:8px;transition:border-color 0.2s;position:relative}
+  .note-card:hover{border-color:rgba(0,255,102,0.15)}
+  .note-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .note-ghost-tag{font-size:9px;padding:2px 8px;border-radius:4px;font-family:monospace;font-weight:700;text-transform:uppercase}
+  .note-date{font-size:10px;color:var(--text3);font-family:monospace}
+  .note-title{font-size:13px;font-weight:800;color:#fff}
+  .note-content{font-size:11.5px;color:var(--text2);line-height:1.6;white-space:pre-wrap}
+  .delete-note{position:absolute;top:12px;left:12px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:4px;border-radius:4px;transition:all 0.2s}
+  .delete-note:hover{color:var(--red)}
+
+  /* Roadmap */
+  .roadmap-tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .roadmap-tab{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:11px;font-weight:700;color:var(--text2);transition:all 0.2s}
+  .roadmap-tab.active{color:#fff}
+  .roadmap-tab.js-tab.active{background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.4);color:var(--amber)}
+  .roadmap-tab.php-tab.active{background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.4);color:var(--violet)}
+  .roadmap-tab.sql-tab.active{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.4);color:var(--sql)}
+  .roadmap-tab.react-tab.active{background:rgba(6,182,212,0.15);border-color:rgba(6,182,212,0.4);color:var(--cyan)}
+  .roadmap-steps{display:flex;flex-direction:column;gap:8px}
+  .roadmap-step{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--border2);background:rgba(0,0,0,0.2);cursor:pointer;transition:all 0.25s}
+  .roadmap-step:hover{background:rgba(0,0,0,0.35);border-color:var(--step-color,var(--border))}
+  .step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;border:1px solid;font-family:monospace}
+  .step-num.done{background:rgba(0,255,102,0.15);border-color:rgba(0,255,102,0.4);color:#00ff66}
+  .step-num.pending{background:rgba(255,255,255,0.05);border-color:var(--border);color:var(--text3)}
+  .step-info{flex:1}
+  .step-name{font-size:13px;font-weight:700;color:#fff}
+  .step-progress{margin-top:5px;height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden}
+  .step-progress-fill{height:100%;border-radius:2px;transition:width 0.5s ease}
+  .step-xp{font-size:10px;font-family:monospace;font-weight:700;padding:2px 8px;border-radius:4px;background:rgba(0,255,102,0.1);border:1px solid rgba(0,255,102,0.2);color:#00ff66;flex-shrink:0}
+  .step-check{font-size:18px;flex-shrink:0}
+
+  /* Toast */
+  #toast-container{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .toast{padding:12px 20px;border-radius:12px;font-size:13px;font-weight:700;color:#fff;border:1px solid;transform:translateX(120%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);pointer-events:auto;max-width:300px;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+  .toast.show{transform:translateX(0)}
+  .toast-success{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.4);color:#6ee7b7}
+  .toast-xp{background:rgba(0,255,102,0.12);border-color:rgba(0,255,102,0.4);color:#00ff66}
+  .toast-error{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#fca5a5}
+  .toast-info{background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);color:#67e8f9}
+
+  /* Loading skeleton */
+  .skeleton{background:linear-gradient(90deg,rgba(255,255,255,0.03) 25%,rgba(255,255,255,0.06) 50%,rgba(255,255,255,0.03) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  
+  /* Spinner */
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.15);border-top-color:currentColor;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Empty state */
+  .empty-state{text-align:center;padding:40px 20px;border:1px dashed var(--border);border-radius:12px}
+  .empty-state-icon{font-size:32px;margin-bottom:10px}
+  .empty-state-text{font-size:12px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+
+  /* Misc */
+  .section-label{font-size:10px;font-family:monospace;color:var(--green2);text-transform:uppercase;letter-spacing:1.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .vuln-item{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--text2);padding:4px 0}
+  .vuln-dot{color:var(--red);margin-top:2px;flex-shrink:0}
+  .hotel-tip{background:rgba(6,182,212,0.05);border:1px solid rgba(6,182,212,0.12);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--text);line-height:1.7}
+  .hotel-tip-label{font-size:10px;font-family:monospace;color:var(--cyan);font-weight:800;margin-bottom:6px}
+  
+  @media(max-width:768px){
+    .main-grid{grid-template-columns:1fr}
+    .moments-grid{grid-template-columns:1fr 1fr}
+    .quiz-options{grid-template-columns:1fr}
+    .code-diff{grid-template-columns:1fr}
+    .nav-xp{display:none}
+    .nav-tabs .nav-tab span{display:none}
+  }
+  @media(max-width:500px){
+    .moments-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<div class="app" id="app">
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-logo">
+      <div class="nav-icon">👾</div>
+      <div>
+        <div class="nav-title">GHOST LEARNERS SAAS HUB</div>
+        <div class="nav-badge">PRO_SYS v2.0</div>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('studio')" id="tab-studio">
+        <span>✨ الاستوديو</span>
+      </button>
+      <button class="nav-tab" onclick="switchTab('reviewer')" id="tab-reviewer">
+        <span>🔍 مراجع الكود</span>
+      </button>
+      <button class="nav-tab" onclick="switchTab('roadmap')" id="tab-roadmap">
+        <span>🗺️ خارطة التعلم</span>
+      </button>
+      <button class="nav-tab" onclick="switchTab('vault')" id="tab-vault">
+        <span>📚 المذكرات</span>
+      </button>
+    </div>
+    <div class="nav-xp">
+      <div class="xp-level" id="nav-level">1</div>
+      <div class="xp-bar-wrap">
+        <div class="xp-label">XP <span id="nav-xp">0</span>/100</div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <!-- LEFT SIDEBAR -->
+    <aside>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <!-- Ghost selector -->
+        <div class="panel">
+          <div class="panel-title"><span class="panel-title-icon">👻</span>اختر المساعد النشط</div>
+          <div style="display:flex;flex-direction:column;gap:8px" id="ghost-list">
+            <!-- filled by JS -->
+          </div>
+        </div>
+        <!-- Timer -->
+        <div class="panel">
+          <div class="panel-title"><span class="panel-title-icon">⏱️</span>جلسات التركيز</div>
+          <div class="timer-display">
+            <div class="timer-time" id="timer-display">25:00</div>
+            <div class="timer-sub">FOCUS_POMODORO.EXE</div>
+          </div>
+          <div class="timer-btns">
+            <button class="btn btn-primary" id="timer-toggle-btn" onclick="toggleTimer()">▶ بدء التركيز</button>
+            <button class="btn" onclick="resetTimer()" style="width:44px;padding:0">↺</button>
+          </div>
+          <div style="font-size:10px;color:var(--text3);text-align:center">إتمام الجلسة يمنحك +50 XP وشارة "محارب الوقت"</div>
+        </div>
+        <!-- Badges -->
+        <div class="panel">
+          <div class="panel-title"><span class="panel-title-icon">🏆</span>شارات الإنجاز</div>
+          <div class="badges-grid" id="badges-grid"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT CONTENT -->
+    <main>
+      <!-- STUDIO TAB -->
+      <div id="content-studio" class="tab-content">
+        <!-- Ghost header -->
+        <div class="panel" id="ghost-header-panel"></div>
+        <!-- Chat -->
+        <div class="panel">
+          <div class="section-label">💬 GHOST_CONSOLE.LOG</div>
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-input-wrap">
+            <div id="attached-file-display" style="display:none" class="attached-file">
+              <span id="attached-file-name"></span>
+              <button class="remove-file" onclick="removeFile()">× إلغاء المرفق</button>
+            </div>
+            <div class="chat-input-row">
+              <input type="file" id="file-input" style="display:none" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.js,.php,.sql" onchange="handleFileChange(event)">
+              <button class="upload-btn" onclick="document.getElementById('file-input').click()" title="رفع ملف">📎</button>
+              <input class="chat-input" id="chat-input" placeholder="اسأل الشبح النشط عن مشروعك..." onkeydown="handleChatKey(event)">
+              <button class="send-btn" id="send-btn" onclick="sendMessage()">إرسال</button>
+            </div>
+            <div class="quick-prompts" id="quick-prompts"></div>
+          </div>
+        </div>
+        <!-- YouTube -->
+        <div class="panel">
+          <div class="section-label">▶ YouTube AI Learning Engine</div>
+          <p style="font-size:11px;color:var(--text2);line-height:1.6">ألصق رابط فيديو يوتيوب تعليمي وسيقوم الذكاء الاصطناعي بتحليله وإنشاء ملخص وكويز تلقائي</p>
+          <div class="yt-input-row">
+            <input class="yt-input" id="yt-url" placeholder="https://www.youtube.com/watch?v=..." dir="ltr">
+            <button class="yt-btn" id="yt-btn" onclick="analyzeVideo()">
+              <span id="yt-btn-inner">▶ تحليل</span>
+            </button>
+          </div>
+          <div id="yt-result" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- REVIEWER TAB -->
+      <div id="content-reviewer" class="tab-content" style="display:none">
+        <div class="panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div>
+              <div class="section-label">🔍 مراجع ومدقق الأكواد</div>
+              <p style="font-size:11px;color:var(--text2);margin-top:6px">الصق كودك وسيقوم الذكاء الاصطناعي بفحص الثغرات الأمنية وتقديم نسخة محسّنة</p>
+            </div>
+            <select class="lang-select" id="lang-select">
+              <option value="javascript">JavaScript</option>
+              <option value="php">PHP</option>
+              <option value="sql">SQL</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+            </select>
+          </div>
+          <textarea class="code-editor" id="code-editor" placeholder="// ألصق كودك هنا للمراجعة...&#10;function checkBooking(roomId, date) {&#10;  let q = 'SELECT * FROM bookings WHERE room_id = ' + roomId;&#10;  return db.query(q);&#10;}"></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button class="btn" onclick="document.getElementById('code-editor').value=''">تفريغ المحرر</button>
+            <button class="btn btn-primary" id="review-btn" onclick="reviewCode()" style="flex:0;padding:10px 24px">فحص الكود</button>
+          </div>
+          <div id="review-result" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- ROADMAP TAB -->
+      <div id="content-roadmap" class="tab-content" style="display:none">
+        <div class="panel">
+          <div class="section-label">🗺️ مسارات التعلم التفاعلية</div>
+          <div class="roadmap-tabs" id="roadmap-lang-tabs">
+            <button class="roadmap-tab js-tab active" onclick="switchRoadmap('js')">JS</button>
+            <button class="roadmap-tab php-tab" onclick="switchRoadmap('php')">PHP</button>
+            <button class="roadmap-tab sql-tab" onclick="switchRoadmap('sql')">SQL</button>
+            <button class="roadmap-tab react-tab" onclick="switchRoadmap('react')">React</button>
+          </div>
+          <div class="roadmap-steps" id="roadmap-steps"></div>
+        </div>
+      </div>
+
+      <!-- VAULT TAB -->
+      <div id="content-vault" class="tab-content" style="display:none">
+        <div class="panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div class="section-label">📚 مخزن الملاحظات</div>
+            <button class="btn" onclick="exportNotes()">⬇ تصدير الملاحظات</button>
+          </div>
+          <div class="search-bar">
+            <span style="color:var(--text3);font-size:14px">🔍</span>
+            <input class="search-input" id="notes-search" placeholder="ابحث في المذكرات..." oninput="renderNotes()">
+          </div>
+          <div id="notes-list"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  activeTab: 'studio',
+  activeGhost: 'js',
+  isThinking: false,
+  attachedFile: null,
+  activeRoadmap: 'js',
+  timerActive: false,
+  timerTime: 25 * 60,
+  timerInterval: null,
+  ytQuizSubmitted: false,
+  ytQuizSelected: null,
+  ytResult: null
+};
+
+const GHOSTS = {
+  js: {
+    id:'js', name:'Aether JS', role:'شبح جافا سكريبت وموجه الـ DOM التفاعلي',
+    emoji:'👓', color:'var(--js)', colorHex:'#f59e0b',
+    greeting:'أهلاً! أنا Aether JS. دعنا نحول المتصفح إلى ملعب تفاعلي ونتعلم الـ Fetch API ومفاهيم DOM والـ Async/Await لمشروعك.',
+    tag:'JS_BOT', tagColor:'rgba(245,158,11,0.15)',
+    systemPrompt:`أنت "Aether JS" مساعد ذكاء اصطناعي متخصص في JavaScript وDOM والـ Web APIs. تتحدث عربياً بأسلوب ذكي وودود. تساعد المستخدم في تعلم JavaScript وبناء مشاريع ويب. عند الشرح قدم دائماً أمثلة بكود JavaScript. أجب دائماً بالعربية.`,
+    quickPrompts:['شرح Fetch API','ما هو Async/Await؟','أمثلة على Promise','DOM Manipulation']
+  },
+  sql: {
+    id:'sql', name:'Oracle SQL', role:'سيد العلاقات وهيكلة قواعد البيانات',
+    emoji:'🏺', color:'var(--sql)', colorHex:'#10b981',
+    greeting:'أهلاً! أنا Oracle SQL. مصفوفة قواعد البيانات تنتظرنا. دعنا نبني علاقات نظيفة وفهارس ذكية لمشروعك.',
+    tag:'SQL_BOT', tagColor:'rgba(16,185,129,0.15)',
+    systemPrompt:`أنت "Oracle SQL" خبير في قواعد البيانات وSQL. تتحدث عربياً بنبرة متمكنة وخبيرة. تساعد في تصميم قواعد البيانات والاستعلامات وتحسين الأداء. قدم دائماً أمثلة SQL عملية. أجب بالعربية.`,
+    quickPrompts:['شرح INNER JOIN','ما هي الـ Indexes؟','كيف أعمل Prepared Statements؟','أمثلة GROUP BY']
+  },
+  php: {
+    id:'php', name:'Vortex PHP', role:'مهندس خدمات الخادم وتحصين الثغرات',
+    emoji:'🔮', color:'var(--php)', colorHex:'#8b5cf6',
+    greeting:'مرحباً! أنا Vortex PHP. الخادم هو العقل الداخلي لتطبيقك. سنؤمن ملفات PHP ونبني كلاسات OOP وحماية APIs معاً.',
+    tag:'PHP_BOT', tagColor:'rgba(139,92,246,0.15)',
+    systemPrompt:`أنت "Vortex PHP" خبير في PHP وأمن الخوادم وOOP. تتحدث عربياً بأسلوب محترف. تساعد في تأمين التطبيقات وبناء APIs ومنع الثغرات الأمنية. قدم أمثلة PHP عملية. أجب بالعربية.`,
+    quickPrompts:['كيف أمنع SQL Injection؟','شرح OOP في PHP','بناء REST API','أمان Sessions']
+  },
+  react: {
+    id:'react', name:'Nova React', role:'موجّه الواجهات المعيارية والمكونات الرشيقة',
+    emoji:'🌀', color:'var(--react)', colorHex:'#06b6d4',
+    greeting:'أهلاً! أنا Nova React. Virtual DOM ملعبنا. حان وقت تفكيك واجهتك لمكونات رشيقة وسريعة مع State معزول وHooks قوية.',
+    tag:'REACT_BOT', tagColor:'rgba(6,182,212,0.15)',
+    systemPrompt:`أنت "Nova React" خبير في React وHooks وState Management. تتحدث عربياً بأسلوب حديث ومتحمس. تساعد في بناء مكونات React وإدارة الحالة والأداء. قدم أمثلة JSX وHooks. أجب بالعربية.`,
+    quickPrompts:['شرح useState و useEffect','ما هو Virtual DOM؟','كيف أستخدم Context API؟','تحسين الأداء مع memo']
+  }
+};
+
+const ROADMAPS = {
+  js:{color:'#f59e0b',steps:['Basics','Variables & Types','Functions','Arrays & Methods','Objects & Prototypes','DOM Manipulation','Async & Promises','Fetch API & AJAX','ES6+ Features','Final Project']},
+  php:{color:'#8b5cf6',steps:['Syntax & Variables','Functions & Scope','Arrays & Loops','Forms & Validation','Sessions & Cookies','OOP & Classes','MVC Architecture','REST APIs','Security & Auth','Final Project']},
+  sql:{color:'#10b981',steps:['SELECT & FROM','WHERE & Filters','JOIN Operations','GROUP BY & Aggregates','Subqueries','Views','Stored Procedures','Indexes & Optimization','Transactions','Final Project']},
+  react:{color:'#06b6d4',steps:['JSX Basics','Components','Props & PropTypes','useState Hook','useEffect Hook','React Router','Context API','API Integration','Performance & memo','Final Project']}
+};
+
+// Init data from localStorage
+let userData = {
+  level: 1, xp: 0, streakCount: 3,
+  chats: {
+    js:[{id:'sys-js',sender:'bot',text:'أهلاً! أنا Aether JS. كيف يمكنني مساعدتك اليوم؟ يمكنك سؤالي عن JavaScript أو رفع ملف للتحليل!',ts:now()}],
+    sql:[{id:'sys-sql',sender:'bot',text:'أهلاً! أنا Oracle SQL. جاهز لمساعدتك في قواعد البيانات والاستعلامات والتصميم الهيكلي.',ts:now()}],
+    php:[{id:'sys-php',sender:'bot',text:'مرحباً! أنا Vortex PHP. هل تحتاج مساعدة في تأمين خادمك أو بناء API أو OOP؟',ts:now()}],
+    react:[{id:'sys-react',sender:'bot',text:'أهلاً! أنا Nova React. مستعد لمساعدتك في المكونات والHooks وإدارة الحالة.',ts:now()}]
+  },
+  badges:[
+    {id:'init',title:'البداية',desc:'بدأت رحلة التعلم',icon:'⚡',unlocked:true},
+    {id:'video',title:'محلل يوتيوب',desc:'تحليل أول فيديو',icon:'📹',unlocked:false},
+    {id:'code',title:'المدقق',desc:'أول مراجعة كود',icon:'🛡️',unlocked:false},
+    {id:'timer',title:'المحارب',desc:'إتمام جلسة تركيز',icon:'⌛',unlocked:false},
+    {id:'quiz',title:'المختبر',desc:'إجابة صحيحة في كويز',icon:'✅',unlocked:false},
+    {id:'upload',title:'المحلل',desc:'تحليل ملف مرفوع',icon:'📄',unlocked:false},
+    {id:'road1',title:'السالك',desc:'إكمال خطوة في الخارطة',icon:'🗺️',unlocked:false},
+    {id:'lvl2',title:'المتقدم',desc:'الوصول للمستوى 2',icon:'🌟',unlocked:false}
+  ],
+  notes:[
+    {id:1,title:'الربط الآمن بقواعد البيانات',ghost:'php',content:'استخدم Prepared Statements مع PDO لمنع SQL Injection. لا تدمج متغيرات مباشرة في الاستعلام.',ts:'2026-06-17'}
+  ],
+  roadmap:{
+    js:[0,0,0,0,0,0,0,0,0,0],
+    php:[0,0,0,0,0,0,0,0,0,0],
+    sql:[0,0,0,0,0,0,0,0,0,0],
+    react:[0,0,0,0,0,0,0,0,0,0]
+  }
+};
+
+function loadData(){
+  try{
+    const saved=localStorage.getItem('ghost_learners_v2');
+    if(saved){
+      const d=JSON.parse(saved);
+      userData={...userData,...d};
+    }
+  }catch(e){}
+}
+function saveData(){
+  try{localStorage.setItem('ghost_learners_v2',JSON.stringify(userData))}catch(e){}
+}
+function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function today(){return new Date().toISOString().split('T')[0]}
+
+// ===== XP SYSTEM =====
+function addXP(amount,reason=''){
+  userData.xp+=amount;
+  let levelUp=false;
+  while(userData.xp>=100){
+    userData.xp-=100;
+    userData.level++;
+    levelUp=true;
+  }
+  saveData();
+  updateXPBar();
+  if(amount>0){
+    toast(`+${amount} XP${reason?' — '+reason:''}`,levelUp?'toast-info':'toast-xp');
+  }
+  if(levelUp){
+    setTimeout(()=>toast(`🎉 ترقية! وصلت إلى المستوى ${userData.level}!`,'toast-success'),600);
+    unlockBadge('lvl2');
+  }
+}
+function updateXPBar(){
+  const lvlEl=document.getElementById('nav-level');
+  const xpEl=document.getElementById('nav-xp');
+  const fill=document.getElementById('xp-fill');
+  if(lvlEl) lvlEl.textContent=userData.level;
+  if(xpEl) xpEl.textContent=userData.xp;
+  if(fill) fill.style.width=userData.xp+'%';
+}
+function unlockBadge(id){
+  const b=userData.badges.find(x=>x.id===id);
+  if(b&&!b.unlocked){
+    b.unlocked=true;
+    saveData();
+    renderBadges();
+    toast(`🏆 شارة جديدة: ${b.title}`,'toast-success');
+  }
+}
+
+// ===== TOAST =====
+function toast(msg,cls='toast-info'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast ${cls}`;
+  t.textContent=msg;
+  c.appendChild(t);
+  requestAnimationFrame(()=>t.classList.add('show'));
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400)},3200);
+}
+
+// ===== TABS =====
+function switchTab(tab){
+  state.activeTab=tab;
+  ['studio','reviewer','roadmap','vault'].forEach(t=>{
+    const el=document.getElementById('content-'+t);
+    const btn=document.getElementById('tab-'+t);
+    if(el) el.style.display=(t===tab)?'flex':'none';
+    if(el) el.style.flexDirection='column';
+    if(btn) btn.classList.toggle('active',t===tab);
+  });
+}
+
+// ===== GHOST SELECTOR =====
+function renderGhostList(){
+  const el=document.getElementById('ghost-list');
+  if(!el)return;
+  el.innerHTML=Object.values(GHOSTS).map(g=>`
+    <button class="ghost-btn ${state.activeGhost===g.id?'active':''}" 
+      onclick="switchGhost('${g.id}')" style="--ghost-color:${g.colorHex}">
+      <div class="ghost-avatar" style="background:${g.tagColor};border-color:${state.activeGhost===g.id?g.colorHex:'transparent'}">${g.emoji}</div>
+      <div class="ghost-info">
+        <div class="ghost-name">${g.name}</div>
+        <div class="ghost-role">${g.role}</div>
+        <div class="ghost-tag" style="background:${g.tagColor};color:${g.colorHex};border:1px solid ${g.colorHex}40">${g.tag}</div>
+      </div>
+    </button>
+  `).join('');
+}
+function switchGhost(id){
+  state.activeGhost=id;
+  renderGhostList();
+  renderGhostHeader();
+  renderChat();
+  renderQuickPrompts();
+}
+
+// ===== GHOST HEADER =====
+function renderGhostHeader(){
+  const g=GHOSTS[state.activeGhost];
+  const el=document.getElementById('ghost-header-panel');
+  if(!el)return;
+  el.innerHTML=`
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="chat-ghost-avatar" style="border-color:${g.colorHex};font-size:36px;width:70px;height:70px;background:${g.tagColor}">
+        ${g.emoji}
+      </div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="chat-ghost-name">${g.name}</div>
+          <div style="font-size:9px;font-family:monospace;font-weight:800;padding:2px 8px;border-radius:4px;background:${g.tagColor};color:${g.colorHex};border:1px solid ${g.colorHex}40">${g.tag}</div>
+        </div>
+        <div class="chat-ghost-role">${g.role}</div>
+        <div class="chat-ghost-greeting">"${g.greeting}"</div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== CHAT =====
+function renderChat(){
+  const msgs=userData.chats[state.activeGhost]||[];
+  const el=document.getElementById('chat-messages');
+  if(!el)return;
+  el.innerHTML=msgs.map(m=>renderMsg(m)).join('');
+  if(state.isThinking){
+    el.innerHTML+=`<div class="thinking-msg"><div class="thinking-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div style="font-size:10px;color:var(--text3);font-family:monospace;margin-top:6px;font-weight:700">يفكر الذكاء الاصطناعي...</div></div>`;
+  }
+  el.scrollTop=el.scrollHeight;
+}
+function renderMsg(m){
+  const isBot=m.sender==='bot';
+  const formattedText=formatText(m.text);
+  return `<div class="msg msg-${m.sender}">
+    <div class="msg-bubble">${formattedText}${m.fileAttachment?`<div style="margin-top:8px;padding:6px 10px;border-radius:6px;background:rgba(0,255,102,0.07);border:1px solid rgba(0,255,102,0.15);font-size:10px;font-family:monospace;color:#00ff66">📎 ${m.fileAttachment.name}</div>`:''}</div>
+    <div class="msg-time">${m.ts||''}</div>
+  </div>`;
+}
+function formatText(text){
+  if(!text)return'';
+  const parts=text.split(/(```[\s\S]*?```)/g);
+  return parts.map(p=>{
+    if(p.startsWith('```')){
+      const lines=p.split('\n');
+      const lang=(lines[0].match(/```(\w+)/)||['','code'])[1];
+      const code=lines.slice(1,-1).join('\n');
+      return `<div class="code-block"><div class="code-block-header"><span>${lang.toUpperCase()}</span><button class="copy-code-btn" onclick="navigator.clipboard.writeText(this.closest('.code-block').querySelector('pre').textContent)">نسخ</button></div><pre>${escHtml(code)}</pre></div>`;
+    }
+    let t=escHtml(p);
+    t=t.replace(/\*\*(.*?)\*\*/g,'<strong style="color:#fff">$1</strong>');
+    t=t.replace(/`([^`]+)`/g,'<code style="background:rgba(0,255,102,0.1);border:1px solid rgba(0,255,102,0.2);color:#00ff66;padding:1px 6px;border-radius:4px;font-family:monospace;font-size:11px">$1</code>');
+    return t.split('\n').map(l=>{
+      if(l.trim().startsWith('- ')||l.trim().startsWith('* '))return`<li style="margin-right:16px;list-style:disc;font-size:12px;color:var(--text2);line-height:1.7">${l.trim().slice(2)}</li>`;
+      return`<p style="font-size:12.5px;line-height:1.7;color:var(--text);margin-top:4px">${l}</p>`;
+    }).join('');
+  }).join('');
+}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function renderQuickPrompts(){
+  const g=GHOSTS[state.activeGhost];
+  const el=document.getElementById('quick-prompts');
+  if(!el)return;
+  el.innerHTML=g.quickPrompts.map(q=>`<button class="quick-prompt" onclick="document.getElementById('chat-input').value='${q}';sendMessage()">${q}</button>`).join('');
+}
+
+// ===== SEND MESSAGE =====
+async function sendMessage(){
+  if(state.isThinking)return;
+  const input=document.getElementById('chat-input');
+  const txt=input.value.trim();
+  if(!txt&&!state.attachedFile)return;
+
+  const msgText=txt||(state.attachedFile?`برجاء فحص الملف المرفق: ${state.attachedFile.name}`:'');
+  input.value='';
+
+  const userMsg={id:Date.now().toString(),sender:'user',text:msgText,ts:now()};
+  if(state.attachedFile) userMsg.fileAttachment={name:state.attachedFile.name,mimeType:state.attachedFile.mimeType};
+  
+  userData.chats[state.activeGhost].push(userMsg);
+  state.isThinking=true;
+  renderChat();
+
+  const fileForApi=state.attachedFile;
+  removeFile();
+
+  try{
+    const history=userData.chats[state.activeGhost].slice(-10);
+    const messages=history.slice(0,-1).map(m=>({
+      role:m.sender==='user'?'user':'assistant',
+      content:m.text
+    }));
+
+    let userContent=msgText;
+    if(fileForApi&&fileForApi.data){
+      const b64=fileForApi.data.split(',')[1]||fileForApi.data;
+      const mimeIsImage=['image/png','image/jpeg','image/jpg','image/webp'].includes(fileForApi.mimeType);
+      if(mimeIsImage){
+        messages.push({
+          role:'user',
+          content:[
+            {type:'image',source:{type:'base64',media_type:fileForApi.mimeType,data:b64}},
+            {type:'text',text:userContent+`\n[برجاء وصف وتحليل هذه الصورة بالتفصيل وفق تخصصك البرمجي]`}
+          ]
+        });
+        unlockBadge('upload');
+        addXP(25,'تحليل صورة');
+      } else {
+        userContent+=`\n[الملف المرفق: "${fileForApi.name}"]\n[محتوى الملف: ${atob(b64).slice(0,3000)}]`;
+        messages.push({role:'user',content:userContent});
+        unlockBadge('upload');
+        addXP(25,'تحليل ملف');
+      }
+    } else {
+      messages.push({role:'user',content:userContent});
+    }
+
+    const g=GHOSTS[state.activeGhost];
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        system:g.systemPrompt,
+        messages
+      })
+    });
+    const data=await resp.json();
+    const botText=data.content?.map(c=>c.text||'').join('')||'حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.';
+    
+    state.isThinking=false;
+    const botMsg={id:(Date.now()+1).toString(),sender:'bot',text:botText,ts:now()};
+    userData.chats[state.activeGhost].push(botMsg);
+    saveData();
+    renderChat();
+    addXP(5,'محادثة');
+
+  }catch(err){
+    state.isThinking=false;
+    const errMsg={id:(Date.now()+1).toString(),sender:'bot',text:'⚠️ حدثت مشكلة في الاتصال بالذكاء الاصطناعي. يرجى التحقق من الاتصال والمحاولة مرة أخرى.',ts:now()};
+    userData.chats[state.activeGhost].push(errMsg);
+    renderChat();
+    toast('فشل الاتصال بالذكاء الاصطناعي','toast-error');
+  }
+}
+
+function handleChatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
+
+// ===== FILE UPLOAD =====
+function handleFileChange(e){
+  const file=e.target.files?.[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    state.attachedFile={name:file.name,mimeType:file.type||'text/plain',size:(file.size/1024).toFixed(1)+' KB',data:ev.target.result};
+    const d=document.getElementById('attached-file-display');
+    const n=document.getElementById('attached-file-name');
+    if(d) d.style.display='flex';
+    if(n) n.textContent=`📎 ${file.name} (${state.attachedFile.size})`;
+    toast(`تم رفع الملف: ${file.name}`,'toast-info');
+  };
+  const isText=['text/plain','application/json','text/javascript','text/x-php','text/html','text/css','text/x-sql'].includes(file.type)||file.name.match(/\.(js|php|sql|txt|html|css|json)$/i);
+  if(isText) reader.readAsDataURL(file);
+  else reader.readAsDataURL(file);
+}
+function removeFile(){
+  state.attachedFile=null;
+  const d=document.getElementById('attached-file-display');
+  const inp=document.getElementById('file-input');
+  if(d) d.style.display='none';
+  if(inp) inp.value='';
+}
+
+// ===== YOUTUBE ANALYZER =====
+async function analyzeVideo(){
+  const url=document.getElementById('yt-url').value.trim();
+  if(!url){toast('يرجى إدخال رابط يوتيوب','toast-error');return;}
+  
+  const vidId=extractYouTubeId(url);
+  if(!vidId){toast('رابط يوتيوب غير صالح','toast-error');return;}
+  
+  const btn=document.getElementById('yt-btn');
+  btn.disabled=true;
+  document.getElementById('yt-btn-inner').innerHTML='<span class="spin"></span> جاري التحليل...';
+  
+  const resultEl=document.getElementById('yt-result');
+  resultEl.style.display='block';
+  resultEl.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">
+    <div class="skeleton" style="height:180px;border-radius:10px"></div>
+    <div class="skeleton" style="height:20px;width:70%"></div>
+    <div class="skeleton" style="height:14px;width:40%"></div>
+    <div class="skeleton" style="height:60px"></div>
+  </div>`;
+
+  try{
+    let videoTitle='فيديو تعليمي';
+    let authorName='مطور';
+    try{
+      const r=await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${vidId}&format=json`);
+      if(r.ok){const m=await r.json();videoTitle=m.title||videoTitle;authorName=m.author_name||authorName;}
+    }catch(e){}
+
+    const prompt=`حلل هذا الفيديو التعليمي وأنشئ حزمة تعليمية كاملة بصيغة JSON فقط بدون أي نص إضافي:
+عنوان الفيديو: "${videoTitle}"
+القناة: "${authorName}"
+
+الهيكل المطلوب (JSON فقط، لا تضف أي نص خارج الـ JSON):
+{
+  "summary": "ملخص شامل ومفيد للفيديو بالعربية (3-4 جمل)",
+  "keyMoments": [
+    {"time":"02:30","title":"عنوان اللحظة","description":"وصف مختصر مفيد"}
+  ],
+  "quiz": {
+    "question": "سؤال تدريبي مرتبط بموضوع الفيديو",
+    "options": ["الخيار الصحيح","خيار خاطئ","خيار خاطئ","خيار خاطئ"],
+    "correctIndex": 0,
+    "explanation": "شرح لماذا هذا الخيار صحيح"
+  }
+}`;
+
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const d=await resp.json();
+    let rawText=d.content?.map(c=>c.text||'').join('')||'{}';
+    rawText=rawText.replace(/```json|```/g,'').trim();
+    const analysis=JSON.parse(rawText);
+    
+    state.ytResult={vidId,videoTitle,authorName,...analysis};
+    state.ytQuizSubmitted=false;
+    state.ytQuizSelected=null;
+    renderYTResult();
+    
+    unlockBadge('video');
+    addXP(75,'تحليل فيديو');
+
+    const newNote={id:Date.now(),title:`ملخص فيديو: ${videoTitle}`,ghost:state.activeGhost,content:analysis.summary||'',ts:today()};
+    userData.notes.push(newNote);
+    saveData();
+
+  }catch(err){
+    resultEl.innerHTML=`<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-text">فشل تحليل الفيديو. تأكد من الرابط وحاول مرة أخرى.</div></div>`;
+    toast('فشل تحليل الفيديو','toast-error');
+  } finally {
+    btn.disabled=false;
+    document.getElementById('yt-btn-inner').innerHTML='▶ تحليل';
+  }
+}
+
+function extractYouTubeId(url){
+  const patterns=[
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+    /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/
+  ];
+  for(const p of patterns){const m=url.match(p);if(m)return m[1];}
+  return null;
+}
+
+function renderYTResult(){
+  const r=state.ytResult;
+  if(!r)return;
+  const el=document.getElementById('yt-result');
+  el.style.display='block';
+  el.innerHTML=`<div class="yt-result">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start">
+      <div class="yt-embed"><iframe src="https://www.youtube.com/embed/${r.vidId}" allow="accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <div class="yt-meta">
+        <div class="yt-title">${escHtml(r.videoTitle)}</div>
+        <div class="yt-author">بواسطة: <span style="color:var(--green2)">${escHtml(r.authorName)}</span></div>
+        <div class="yt-summary">${escHtml(r.summary||'')}</div>
+      </div>
+    </div>
+    ${r.keyMoments?.length?`
+    <div>
+      <div class="section-label" style="margin-bottom:8px">⏱️ الخط الزمني التفاعلي</div>
+      <div class="moments-grid">${r.keyMoments.map(m=>`
+        <div class="moment-card">
+          <div class="moment-time">⏱ ${m.time}</div>
+          <div class="moment-title">${escHtml(m.title)}</div>
+          <div class="moment-desc">${escHtml(m.description)}</div>
+        </div>`).join('')}
+      </div>
+    </div>`:''}
+    ${r.quiz?`
+    <div class="quiz-card">
+      <div class="section-label" style="margin-bottom:10px">❓ اختبار الذكاء الفوري</div>
+      <div class="quiz-q">${escHtml(r.quiz.question)}</div>
+      <div class="quiz-options" id="quiz-options">
+        ${r.quiz.options.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i},${r.quiz.correctIndex})" id="quiz-opt-${i}">${escHtml(o)}</button>`).join('')}
+      </div>
+      <div id="quiz-explanation" style="display:none" class="quiz-explanation"><strong style="color:var(--green2)">💡 الشرح: </strong>${escHtml(r.quiz.explanation||'')}</div>
+    </div>`:''}
+  </div>`;
+}
+
+function answerQuiz(idx,correct){
+  if(state.ytQuizSubmitted)return;
+  state.ytQuizSubmitted=true;
+  state.ytQuizSelected=idx;
+  
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i)=>{
+    o.disabled=true;
+    if(i===correct) o.classList.add('correct');
+    else if(i===idx) o.classList.add('wrong');
+    else o.classList.add('dimmed');
+  });
+  
+  const expEl=document.getElementById('quiz-explanation');
+  if(expEl) expEl.style.display='block';
+  
+  if(idx===correct){
+    addXP(100,'إجابة صحيحة في الكويز');
+    unlockBadge('quiz');
+    toast('🎉 إجابة صحيحة! +100 XP','toast-success');
+  } else {
+    toast('إجابة خاطئة. راجع الشرح أدناه','toast-error');
+  }
+}
+
+// ===== CODE REVIEWER =====
+async function reviewCode(){
+  const code=document.getElementById('code-editor').value.trim();
+  const lang=document.getElementById('lang-select').value;
+  if(!code){toast('الكود فارغ!','toast-error');return;}
+  
+  const btn=document.getElementById('review-btn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span> جاري الفحص...';
+  
+  const resultEl=document.getElementById('review-result');
+  resultEl.style.display='block';
+  resultEl.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border2)">
+    ${[1,2,3].map(()=>`<div class="skeleton" style="height:${40+Math.random()*30}px"></div>`).join('')}
+  </div>`;
+
+  try{
+    const prompt=`أنت خبير أمن برمجي. راجع هذا الكود بلغة ${lang} وأرجع JSON فقط بدون أي نص:
+\`\`\`${lang}
+${code.slice(0,2000)}
+\`\`\`
+
+{
+  "score": 75,
+  "vulnerabilities": ["ثغرة 1","ثغرة 2"],
+  "insecureSnippet": "الكود الخاطئ هنا",
+  "secureSnippet": "الكود المصحح هنا",
+  "improvements": ["تحسين 1","تحسين 2","تحسين 3"],
+  "tip": "نصيحة عملية مفيدة"
+}`;
+
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,
+        messages:[{role:'user',content:prompt}]})
+    });
+    const d=await resp.json();
+    let raw=d.content?.map(c=>c.text||'').join('')||'{}';
+    raw=raw.replace(/```json|```/g,'').trim();
+    const result=JSON.parse(raw);
+    
+    resultEl.innerHTML=`<div class="review-result">
+      <div style="display:flex;align-items:center;gap:16px;padding:16px;background:rgba(0,0,0,0.3);border-radius:12px;border:1px solid var(--border2)">
+        <div class="score-circle"><div class="score-num">${result.score||0}</div><div class="score-label">التقييم</div></div>
+        <div style="flex:1">
+          <div class="section-label" style="margin-bottom:8px">🛡️ الثغرات المكتشفة</div>
+          ${result.vulnerabilities?.length?result.vulnerabilities.map(v=>`<div class="vuln-item"><span class="vuln-dot">●</span>${escHtml(v)}</div>`).join(''):'<p style="font-size:12px;color:var(--green2)">✅ الكود آمن! لا ثغرات واضحة</p>'}
+        </div>
+      </div>
+      <div class="code-diff">
+        <div class="code-diff-bad">
+          <div class="diff-label bad">كود غير آمن</div>
+          <pre class="diff-code bad">${escHtml(result.insecureSnippet||code.slice(0,300))}</pre>
+        </div>
+        <div class="code-diff-good">
+          <div class="diff-label good">كود احترافي</div>
+          <pre class="diff-code good">${escHtml(result.secureSnippet||'// نسخة محسّنة')}</pre>
+        </div>
+      </div>
+      <div style="padding:14px;background:rgba(0,0,0,0.2);border-radius:10px;border:1px solid var(--border2)">
+        <div class="section-label" style="margin-bottom:10px">💡 التحسينات المقترحة</div>
+        ${result.improvements?.map(i=>`<div class="improvement-item"><div class="imp-check">✓</div>${escHtml(i)}</div>`).join('')||''}
+      </div>
+      ${result.tip?`<div class="hotel-tip"><div class="hotel-tip-label">🏨 نصيحة عملية:</div>${escHtml(result.tip)}</div>`:''}
+    </div>`;
+    
+    unlockBadge('code');
+    addXP(100,'مراجعة كود');
+    
+    const note={id:Date.now(),title:`مراجعة ${lang} - تقييم ${result.score}/100`,ghost:state.activeGhost,content:(result.improvements||[]).join('\n'),ts:today()};
+    userData.notes.push(note);
+    saveData();
+    
+  }catch(e){
+    resultEl.innerHTML=`<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-text">فشل فحص الكود. حاول مرة أخرى.</div></div>`;
+    toast('فشل فحص الكود','toast-error');
+  } finally {
+    btn.disabled=false;
+    btn.innerHTML='فحص الكود';
+  }
+}
+
+// ===== ROADMAP =====
+function switchRoadmap(lang){
+  state.activeRoadmap=lang;
+  document.querySelectorAll('.roadmap-tab').forEach(t=>t.classList.remove('active'));
+  const active=document.querySelector(`.roadmap-tab.${lang}-tab`);
+  if(active) active.classList.add('active');
+  renderRoadmap();
+}
+function renderRoadmap(){
+  const lang=state.activeRoadmap;
+  const map=ROADMAPS[lang];
+  const progress=userData.roadmap[lang]||map.steps.map(()=>0);
+  const el=document.getElementById('roadmap-steps');
+  if(!el)return;
+  el.innerHTML=map.steps.map((step,i)=>{
+    const pct=progress[i]||0;
+    const done=pct>=100;
+    return`<div class="roadmap-step" style="--step-color:${map.color}" onclick="completeRoadmapStep('${lang}',${i})">
+      <div class="step-num ${done?'done':'pending'}">${done?'✓':(i+1)}</div>
+      <div class="step-info">
+        <div class="step-name">${step}</div>
+        <div class="step-progress"><div class="step-progress-fill" style="width:${pct}%;background:${map.color}"></div></div>
+      </div>
+      <div class="step-xp">+50 XP</div>
+      <div class="step-check">${done?'✅':'○'}</div>
+    </div>`;
+  }).join('');
+}
+function completeRoadmapStep(lang,idx){
+  if(!userData.roadmap[lang]) userData.roadmap[lang]=ROADMAPS[lang].steps.map(()=>0);
+  if(userData.roadmap[lang][idx]>=100){toast('هذه الخطوة مكتملة بالفعل!','toast-info');return;}
+  userData.roadmap[lang][idx]=100;
+  saveData();
+  renderRoadmap();
+  addXP(50,'إكمال خطوة تعليمية');
+  unlockBadge('road1');
+  toast(`✅ تم إكمال: ${ROADMAPS[lang].steps[idx]}`,'toast-success');
+}
+
+// ===== BADGES =====
+function renderBadges(){
+  const el=document.getElementById('badges-grid');
+  if(!el)return;
+  el.innerHTML=userData.badges.map(b=>`
+    <div class="badge-item ${b.unlocked?'unlocked':'locked'}" title="${b.desc}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-name">${b.title}</div>
+    </div>`).join('');
+}
+
+// ===== NOTES VAULT =====
+function renderNotes(){
+  const q=(document.getElementById('notes-search')?.value||'').toLowerCase();
+  const filtered=userData.notes.filter(n=>n.title.toLowerCase().includes(q)||n.content.toLowerCase().includes(q));
+  const el=document.getElementById('notes-list');
+  if(!el)return;
+  if(!filtered.length){
+    el.innerHTML=`<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">لا توجد ملاحظات مطابقة</div></div>`;return;
+  }
+  const g=GHOSTS;
+  el.innerHTML=filtered.map(n=>{
+    const ghost=g[n.ghost]||g.js;
+    return`<div class="note-card">
+      <button class="delete-note" onclick="deleteNote(${n.id})">🗑</button>
+      <div class="note-meta">
+        <div class="note-ghost-tag" style="background:${ghost.tagColor};color:${ghost.colorHex};border:1px solid ${ghost.colorHex}40">${n.ghost.toUpperCase()}_ENG</div>
+        <div class="note-date">📅 ${n.ts}</div>
+      </div>
+      <div class="note-title">${escHtml(n.title)}</div>
+      <div class="note-content">${escHtml(n.content)}</div>
+    </div>`;
+  }).join('');
+}
+function deleteNote(id){
+  userData.notes=userData.notes.filter(n=>n.id!==id);
+  saveData();
+  renderNotes();
+  toast('تم حذف الملاحظة','toast-info');
+}
+function exportNotes(){
+  let txt='GHOST LEARNERS — سجل الملاحظات\n'+'='.repeat(50)+'\n\n';
+  userData.notes.forEach((n,i)=>{
+    txt+=`${i+1}. [${n.ghost.toUpperCase()}] ${n.title} (${n.ts})\n${n.content}\n${'-'.repeat(40)}\n\n`;
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+  a.download='GhostLearners_Notes.txt';
+  a.click();
+  toast('تم تصدير الملاحظات','toast-success');
+}
+
+// ===== TIMER =====
+function toggleTimer(){
+  if(state.timerActive){
+    state.timerActive=false;
+    clearInterval(state.timerInterval);
+    document.getElementById('timer-toggle-btn').innerHTML='▶ بدء التركيز';
+    document.getElementById('timer-toggle-btn').className='btn btn-primary';
+  } else {
+    state.timerActive=true;
+    state.timerInterval=setInterval(()=>{
+      state.timerTime--;
+      updateTimerDisplay();
+      if(state.timerTime<=0){
+        state.timerActive=false;
+        clearInterval(state.timerInterval);
+        state.timerTime=25*60;
+        updateTimerDisplay();
+        document.getElementById('timer-toggle-btn').innerHTML='▶ بدء التركيز';
+        document.getElementById('timer-toggle-btn').className='btn btn-primary';
+        addXP(50,'إتمام جلسة تركيز');
+        unlockBadge('timer');
+        toast('🎉 أحسنت! أتممت جلسة 25 دقيقة!','toast-success');
+      }
+    },1000);
+    document.getElementById('timer-toggle-btn').innerHTML='⏸ إيقاف';
+    document.getElementById('timer-toggle-btn').className='btn running';
+  }
+}
+function resetTimer(){
+  state.timerActive=false;
+  clearInterval(state.timerInterval);
+  state.timerTime=25*60;
+  updateTimerDisplay();
+  document.getElementById('timer-toggle-btn').innerHTML='▶ بدء التركيز';
+  document.getElementById('timer-toggle-btn').className='btn btn-primary';
+}
+function updateTimerDisplay(){
+  const m=Math.floor(state.timerTime/60).toString().padStart(2,'0');
+  const s=(state.timerTime%60).toString().padStart(2,'0');
+  const el=document.getElementById('timer-display');
+  if(el) el.textContent=`${m}:${s}`;
+}
+
+// ===== NAVBAR SCROLL =====
+window.addEventListener('scroll',()=>{
+  const nav=document.getElementById('navbar');
+  if(nav) nav.classList.toggle('scrolled',window.scrollY>40);
+},{passive:true});
+
+// ===== INIT =====
+function init(){
+  loadData();
+  renderGhostList();
+  renderGhostHeader();
+  renderChat();
+  renderQuickPrompts();
+  renderBadges();
+  renderRoadmap();
+  renderNotes();
+  updateXPBar();
+  // Ensure studio tab visible
+  document.getElementById('content-studio').style.display='flex';
+  document.getElementById('content-studio').style.flexDirection='column';
+}
+
+init();
+</script>
+</body>
+</html>
